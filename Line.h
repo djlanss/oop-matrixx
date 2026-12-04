@@ -3,18 +3,22 @@
 #include <deque>
 #include <chrono>
 #include "Character.h"
+#include "Figure.h"
 
-class Line
+class Line : public Figure
 {
 public:
-    Line(int length, int x, int y, char epilepsyMode, int speed); // новый параметр
+    Line(int length, int x, int y, char epilepsyMode, int speed);
 
-    bool isTimeToMove(std::chrono::steady_clock::time_point now) const; 
+    bool isTimeToMove(std::chrono::steady_clock::time_point now) const;
     void move(std::chrono::steady_clock::time_point now);
 
+    // Удаляет первый символ и уменьшает оставшуюся длину линии.
+    bool explodeHead();
+
     int getLength() const;
-    int getX() const;   
-    int getY() const;  
+    int getX() const;
+    int getY() const;
 
     const Character& getNewCharacter() const;
     int getNewCharacterX() const;
@@ -26,6 +30,10 @@ public:
 
     int getCharacterCount() const;
     const Character& getCharacter(int index) const;
+
+    void draw() const override;
+    void clear() const override;
+
 private:
     Character createCharacter() const;
 
@@ -34,13 +42,12 @@ private:
     int y;
     char epilepsyMode;
 
-    CharacterColor lineColor;   
-
+    CharacterColor lineColor;
     std::deque<Character> characters;
 
-    int removedCharacterX;     
+    int removedCharacterX;
     bool characterRemoved;
 
-    int moveDelayMs; // время ожидания между шагами
-    std::chrono::steady_clock::time_point lastMoveTime; // когда в последний раз
+    int moveDelayMs;
+    std::chrono::steady_clock::time_point lastMoveTime;
 };

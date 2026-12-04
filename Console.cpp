@@ -16,49 +16,52 @@ void Console::setCursorPosition(int x, int y)
 void Console::setColor(CharacterColor color)
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    WORD attributes = FOREGROUND_GREEN;
 
     switch (color)
     {
     case CharacterColor::Green:
-        SetConsoleTextAttribute(consoleHandle, FOREGROUND_GREEN);
+        attributes = FOREGROUND_GREEN;
         break;
-
     case CharacterColor::Red:
-        SetConsoleTextAttribute(consoleHandle, FOREGROUND_RED);
+        attributes = FOREGROUND_RED;
         break;
-
     case CharacterColor::Blue:
-        SetConsoleTextAttribute(consoleHandle, FOREGROUND_BLUE);
+        attributes = FOREGROUND_BLUE;
         break;
-
     case CharacterColor::Cyan:
-        SetConsoleTextAttribute(
-            consoleHandle,
-            FOREGROUND_GREEN | FOREGROUND_BLUE
-        );
+        attributes = FOREGROUND_GREEN | FOREGROUND_BLUE;
         break;
-
     case CharacterColor::Yellow:
-        SetConsoleTextAttribute(
-            consoleHandle,
-            FOREGROUND_RED | FOREGROUND_GREEN
-        );
+        attributes = FOREGROUND_RED | FOREGROUND_GREEN;
         break;
-
     case CharacterColor::Magenta:
-        SetConsoleTextAttribute(
-            consoleHandle,
-            FOREGROUND_RED | FOREGROUND_BLUE
-        );
+        attributes = FOREGROUND_RED | FOREGROUND_BLUE;
         break;
-
     case CharacterColor::White:
-        SetConsoleTextAttribute(
-            consoleHandle,
-            FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE
-        );
+        attributes = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
+        break;
+    case CharacterColor::Black:
+        attributes = 0;
+        break;
+    case CharacterColor::Purple:
+        attributes = FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
+        break;
+    case CharacterColor::Orange:
+        attributes = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY;
+        break;
+    case CharacterColor::Brown:
+        attributes = FOREGROUND_RED | FOREGROUND_GREEN;
+        break;
+    case CharacterColor::Grey:
+        attributes = FOREGROUND_INTENSITY;
+        break;
+    case CharacterColor::Pink:
+        attributes = FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
         break;
     }
+
+    SetConsoleTextAttribute(consoleHandle, attributes);
 }
 
 void Console::writeCharacter(const Character& character)
@@ -78,9 +81,10 @@ void Console::clearCharacter(int x, int y)
 int Console::getWidth()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO consoleInfo{};
 
-    CONSOLE_SCREEN_BUFFER_INFO consoleInfo;
-    GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo);
+    if (!GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo))
+        return 80;
 
     return consoleInfo.srWindow.Right - consoleInfo.srWindow.Left + 1;
 }
@@ -88,9 +92,10 @@ int Console::getWidth()
 int Console::getHeight()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO consoleInfo{};
 
-    CONSOLE_SCREEN_BUFFER_INFO consoleInfo;
-    GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo);
+    if (!GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo))
+        return 25;
 
     return consoleInfo.srWindow.Bottom - consoleInfo.srWindow.Top + 1;
 }
@@ -98,17 +103,16 @@ int Console::getHeight()
 void Console::clear()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    CONSOLE_SCREEN_BUFFER_INFO consoleInfo{};
 
-    CONSOLE_SCREEN_BUFFER_INFO consoleInfo;
-    GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo);
+    if (!GetConsoleScreenBufferInfo(consoleHandle, &consoleInfo))
+        return;
 
     DWORD cellCount = consoleInfo.dwSize.X * consoleInfo.dwSize.Y;
-    DWORD written;
+    DWORD written = 0;
     COORD homeCoords = { 0, 0 };
 
     FillConsoleOutputCharacter(consoleHandle, ' ', cellCount, homeCoords, &written);
-
     FillConsoleOutputAttribute(consoleHandle, 7, cellCount, homeCoords, &written);
-
     SetConsoleCursorPosition(consoleHandle, homeCoords);
 }

@@ -1,31 +1,36 @@
 #pragma once
 
 #include <memory>
-#include "Line.h"
 #include <vector>
-
+#include "Line.h"
+#include "Explosion.h"
 
 class ApplicationManager
 {
 public:
-    ApplicationManager(int frequency, int speed, int length, char epilepsyMode);
+    ApplicationManager(int frequency, int speed, int length, char epilepsyMode,
+                       int explosionProbability, int minExplosionRadius,
+                       int maxExplosionRadius);
 
     void run();
 
 private:
     bool createLine();
-
-    bool isLineFinished(const Line* line) const; // добавила параметры указатель на линию
-
+    bool isLineFinished(const Line* line) const;
     void renderNewCharacter(Line* line);
-
     void clearRemovedCharacter(Line* line);
-
     void drawCell(int x, int y);
+    void createExplosionFor(Line* line);
 
     int frequency;
     int speed;
     int length;
     char epilepsyMode;
-    std::vector<std::unique_ptr<Line>> lines; // массив линий вместо одной
+
+    int explosionProbability;
+    int minExplosionRadius;
+    int maxExplosionRadius;
+
+    std::vector<std::unique_ptr<Line>> lines;
+    std::vector<std::unique_ptr<Explosion>> explosions;
 };
