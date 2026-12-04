@@ -1,6 +1,5 @@
 #pragma once
 
-// Defines available character colors
 enum class CharacterColor
 {
     Green,
@@ -9,10 +8,15 @@ enum class CharacterColor
     Cyan,
     Yellow,
     Magenta,
-    White
+    White,
+    Black,
+    Purple,
+    Orange,
+    Brown,
+    Grey,
+    Pink
 };
 
-// Represents one matrix character
 class Character
 {
 public:

@@ -2,30 +2,30 @@
 
 #include <memory>
 #include "Line.h"
+#include <vector>
 
-// Manages the Matrix application
+
 class ApplicationManager
 {
 public:
-    ApplicationManager(int speed, int length, char epilepsyMode);
+    ApplicationManager(int frequency, int speed, int length, char epilepsyMode);
 
     void run();
 
 private:
-    // Creates a new line at a random horizontal position
-    void createLine();
+    bool createLine();
 
-    // Renders the newly generated character
-    void renderNewCharacter();
+    bool isLineFinished(const Line* line) const; // добавила параметры указатель на линию
 
-    // Clears the character removed from the end
-    void clearRemovedCharacter();
+    void renderNewCharacter(Line* line);
 
-    // Checks whether the line has completely left the console
-    bool isLineFinished() const;
+    void clearRemovedCharacter(Line* line);
 
+    void drawCell(int x, int y);
+
+    int frequency;
     int speed;
     int length;
     char epilepsyMode;
-    std::unique_ptr<Line> line;
+    std::vector<std::unique_ptr<Line>> lines; // массив линий вместо одной
 };

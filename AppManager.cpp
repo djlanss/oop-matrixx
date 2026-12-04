@@ -4,94 +4,198 @@
 #include <cstdlib>
 #include <ctime>
 #include <thread>
+#include <algorithm>
+#include <vector>
 
-// Creates an application manager with the specified parameters
-ApplicationManager::ApplicationManager(int speed, int length, char epilepsyMode)
-    : speed(speed),
+ApplicationManager::ApplicationManager(int frequency, int speed, int length, char epilepsyMode)
+    : frequency(frequency),
+    speed(speed),
     length(length),
-    epilepsyMode(epilepsyMode),
-    line(nullptr)
+    epilepsyMode(epilepsyMode)
 {
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
 }
 
-// Runs the Matrix application
 void ApplicationManager::run()
 {
     Console::clear();
+
+    auto startTime = std::chrono::steady_clock::now();
+    
+    int lastSecond = -1;
+    std::vector<int> spawnTimestamps; // массив с расписанием появления линий
+    size_t nextSpawnIndex = 0;
+
     while (true)
     {
-        createLine();
+        auto now = std::chrono::steady_clock::now();
+        
+        auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - startTime).count();
+        
+        int currentSecond = elapsedMs / 1000;          
+        int msInCurrentSecond = elapsedMs % 1000;      
 
-        while (!isLineFinished())
+        //Генерация таймеров появления (раз в секунду)
+        if (currentSecond != lastSecond)
         {
-            line->move();
+            lastSecond = currentSecond;
+            spawnTimestamps.clear();
+            nextSpawnIndex = 0;
 
-            renderNewCharacter();
-            clearRemovedCharacter();
-
-            std::this_thread::sleep_for(
-                std::chrono::milliseconds(1000 / speed)
-            );
+            for (int i = 0; i < frequency; ++i) 
+            {
+                spawnTimestamps.push_back(std::rand() % 1000);
+            }
+            std::sort(spawnTimestamps.begin(), spawnTimestamps.end());
         }
 
-        line.reset();
+        //Создание линий
+        while (nextSpawnIndex < spawnTimestamps.size() && 
+               msInCurrentSecond >= spawnTimestamps[nextSpawnIndex])
+        {
+            if (createLine()) 
+            {
+                nextSpawnIndex++;
+            }
+            else 
+            {
+                break; 
+            }
+        }
+
+        for (auto it = lines.begin(); it != lines.end(); )
+        {
+            Line* currentLine = it->get();
+
+            if (currentLine->isTimeToMove(now))
+            {
+                currentLine->move(now);
+                renderNewCharacter(currentLine);
+                clearRemovedCharacter(currentLine);
+            }
+
+            if (isLineFinished(currentLine))
+            {
+                it = lines.erase(it); 
+            }
+            else
+            {
+                ++it;
+            }
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(1)); 
     }
 }
 
-// Creates a new line at a random row, entering from the right edge
-void ApplicationManager::createLine()
+bool ApplicationManager::createLine()
 {
     int consoleHeight = Console::getHeight();
-    int y = 0;
+    std::vector<int> freeRows;
 
-    if (consoleHeight > 1)
+    // Ищем строки, где нет ни одной линии
+    for (int i = 1; i < consoleHeight - 1; ++i) 
     {
-        y = std::rand() % (consoleHeight - 1);
+        bool occupied = false;
+        for (const auto& line : lines) 
+        {
+            if (line->getY() == i) 
+            {
+                occupied = true;
+                break;
+            }
+        }
+        if (!occupied) freeRows.push_back(i);
+    }
+
+    int y;
+    if (!freeRows.empty()) 
+    {
+        // Выбираем случайную свободную строку
+        y = freeRows[std::rand() % freeRows.size()];
+    } 
+    else 
+    {
+        // Если все строки заняты, ищем строку, где хвост уже отполз от правого края
+        std::vector<int> readyRows;
+        for (int i = 1; i < consoleHeight - 1; ++i) 
+        {
+            bool hasSpace = true;
+            for (const auto& line : lines) 
+            {
+                if (line->getY() == i) 
+                {
+                    int tailX = line->getX() + line->getCharacterCount() - 1;
+                    
+                    if (tailX > Console::getWidth() - 3) 
+                    {
+                        hasSpace = false;
+                        break;
+                    }
+                }
+            }
+            if (hasSpace) readyRows.push_back(i);
+        }
+
+        if (readyRows.empty()) 
+        {
+            return false; // Ни одна строка ещё не готова, подождём следующую миллисекунду
+        }
+        y = readyRows[std::rand() % readyRows.size()];
     }
 
     int x = Console::getWidth();
-
-    line = std::make_unique<Line>(length, x, y, epilepsyMode);
+    lines.push_back(std::make_unique<Line>(length, x, y, epilepsyMode, speed));
+    return true;
 }
 
-// Renders the newly generated character
-void ApplicationManager::renderNewCharacter()
+void ApplicationManager::renderNewCharacter(Line* line) 
 {
     int characterX = line->getNewCharacterX();
 
     if (characterX >= 0 && characterX < Console::getWidth())
     {
-        Console::setCursorPosition(
-            characterX,
-            line->getNewCharacterY()
-        );
-
+        Console::setCursorPosition(characterX, line->getNewCharacterY());
         Console::writeCharacter(line->getNewCharacter());
     }
 }
 
-// Clears the character removed from the end
-void ApplicationManager::clearRemovedCharacter()
+void ApplicationManager::clearRemovedCharacter(Line* line) 
 {
     if (!line->hasRemovedCharacter())
     {
         return;
     }
 
-    int characterX = line->getRemovedCharacterX();
-
-    if (characterX >= 0 && characterX < Console::getWidth())
-    {
-        Console::clearCharacter(
-            characterX,
-            line->getRemovedCharacterY()
-        );
-    }
+    drawCell(line->getRemovedCharacterX(), line->getRemovedCharacterY());
 }
 
-// Checks whether the line has completely left the console
-bool ApplicationManager::isLineFinished() const
+bool ApplicationManager::isLineFinished(const Line* line) const 
 {
     return line->getX() + line->getLength() <= 0;
+}
+
+void ApplicationManager::drawCell(int x, int y)
+{
+    if (x < 0 || x >= Console::getWidth()) return;
+
+    for (const auto& line : lines)
+    {
+        if (line->getY() == y)
+        {
+            int lineX = line->getX();
+            int count = line->getCharacterCount();
+            
+
+            if (x >= lineX && x < lineX + count)
+            {
+                int index = x - lineX;
+                Console::setCursorPosition(x, y);
+                Console::writeCharacter(line->getCharacter(index));
+                return;
+            }
+        }
+    }
+
+    Console::clearCharacter(x, y);
 }

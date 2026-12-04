@@ -2,7 +2,6 @@
 #include <windows.h>
 #include <iostream>
 
-// Sets the console cursor position
 void Console::setCursorPosition(int x, int y)
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -14,7 +13,6 @@ void Console::setCursorPosition(int x, int y)
     SetConsoleCursorPosition(consoleHandle, position);
 }
 
-// Sets the console text color
 void Console::setColor(CharacterColor color)
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -63,7 +61,6 @@ void Console::setColor(CharacterColor color)
     }
 }
 
-// Writes a character to the console
 void Console::writeCharacter(const Character& character)
 {
     setColor(character.getColor());
@@ -71,7 +68,6 @@ void Console::writeCharacter(const Character& character)
     std::cout.flush();
 }
 
-// Clears a character at the specified position
 void Console::clearCharacter(int x, int y)
 {
     setCursorPosition(x, y);
@@ -79,7 +75,6 @@ void Console::clearCharacter(int x, int y)
     std::cout.flush();
 }
 
-// Returns the visible console width
 int Console::getWidth()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -90,7 +85,6 @@ int Console::getWidth()
     return consoleInfo.srWindow.Right - consoleInfo.srWindow.Left + 1;
 }
 
-// Returns the visible console height
 int Console::getHeight()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -101,7 +95,6 @@ int Console::getHeight()
     return consoleInfo.srWindow.Bottom - consoleInfo.srWindow.Top + 1;
 }
 
-// Clears the entire console screen and moves cursor to (0, 0)
 void Console::clear()
 {
     HANDLE consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);

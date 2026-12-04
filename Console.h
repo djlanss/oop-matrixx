@@ -2,7 +2,6 @@
 
 #include "Character.h"
 
-// Provides functions for console output and cursor control
 class Console
 {
 public:

@@ -1,8 +1,7 @@
 #include "Line.h"
 #include <cstdlib>
 
-// Creates a line with the specified parameters
-Line::Line(int length, int x, int y, char epilepsyMode)
+Line::Line(int length, int x, int y, char epilepsyMode, int speed)
     : length(length),
     x(x),
     y(y),
@@ -10,6 +9,9 @@ Line::Line(int length, int x, int y, char epilepsyMode)
     removedCharacterX(0),          
     characterRemoved(false)
 {
+    moveDelayMs = 1000 / speed; // вычисляем на сколько линия должна задержаться
+    
+    lastMoveTime = std::chrono::steady_clock::now(); // время рождения линии
 
     if (epilepsyMode == 'Y' || epilepsyMode == 'y')
     {
@@ -21,9 +23,18 @@ Line::Line(int length, int x, int y, char epilepsyMode)
     }
 }
 
-// Moves the line one step to the left
-void Line::move()
+// добавила проверку 
+bool Line::isTimeToMove(std::chrono::steady_clock::time_point now) const
 {
+    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - lastMoveTime).count();
+    return elapsed >= moveDelayMs;
+}
+
+
+void Line::move(std::chrono::steady_clock::time_point now) //добавила парметр 
+{
+    lastMoveTime = now; // сброс таймера
+    
     --x;                                   
     characterRemoved = false;
 
@@ -83,10 +94,19 @@ int Line::getRemovedCharacterY() const
     return y;
 }
 
-// Creates a new character with the line's color
+int Line::getCharacterCount() const
+{
+    return static_cast<int>(characters.size());
+}
+
+const Character& Line::getCharacter(int index) const
+{
+    return characters[index];
+}
+
 Character Line::createCharacter() const
 {
     char symbol = static_cast<char>('A' + std::rand() % 26);
-    return Character(symbol, lineColor);    // ИЗМЕНЕНО: один цвет на всю линию
+    return Character(symbol, lineColor);    
 }
 

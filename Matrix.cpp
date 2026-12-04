@@ -8,26 +8,37 @@ int main(int argc, char* argv[])
     int speed;
     int length;
     char epilepsyMode;
+    int frequency;
 
-    // Display command line usage information
+    // новый параметр
     if (argc == 2 && (std::string(argv[1]) == "--help" || std::string(argv[1]) == "/?"))
     {
-        std::cout << "Usage: Matrix.exe [speed] [length] [epilepsy mode]\n";
+        std::cout << "Usage: Matrix.exe [frequency] [speed] [length] [epilepsy mode]\n";
+        std::cout << "Frequency: 1-30 lines per second\n";
         std::cout << "Speed: 1-30 characters per second\n";
         std::cout << "Line length: 1-30 characters\n";
         std::cout << "Epilepsy mode: Y/N\n";
         return 0;
     }
 
-    // Read and validate parameters from the command line
-    if (argc == 4)
+    if (argc == 5)
     {
-        std::stringstream speedStream(argv[1]);
-        std::stringstream lengthStream(argv[2]);
-        std::string mode = argv[3];
+        std::stringstream freqStream(argv[1]);
+        std::stringstream speedStream(argv[2]);
+        std::stringstream lengthStream(argv[3]);
+        std::string mode = argv[4];
 
         std::string remainingInput;
-
+        
+        // проверка
+        if (freqStream >> frequency && 
+            !(freqStream >> remainingInput) && frequency >= 1 && frequency <= 30)
+        { 
+        }
+        else { 
+            std::cout << "Invalid frequency.\n"; return 1; 
+        }
+        
         if (speedStream >> speed &&
             !(speedStream >> remainingInput) &&
             speed >= 1 &&
@@ -70,9 +81,27 @@ int main(int argc, char* argv[])
     {
         std::string input;
 
-        // Request and validate line speed
         while (true)
         {
+            std::cout << "Enter frequency (1-30): ";
+            std::getline(std::cin, input);
+
+            std::stringstream stream(input);
+
+            if (stream >> frequency)
+            {
+                std::string remainingInput;
+                if (!(stream >> remainingInput) && frequency >= 1 && frequency <= 30)
+                {
+                    break;
+                }
+            }
+            std::cout << "Invalid frequency.\n";
+        }
+
+        while (true)
+        {
+            
             std::cout << "Enter speed (1-30): ";
             std::getline(std::cin, input);
 
@@ -91,7 +120,6 @@ int main(int argc, char* argv[])
             std::cout << "Invalid speed.\n";
         }
 
-        // Request and validate line length
         while (true)
         {
             std::cout << "Enter line length (1-30): ";
@@ -112,7 +140,6 @@ int main(int argc, char* argv[])
             std::cout << "Invalid length.\n";
         }
 
-        // Request and validate epilepsy mode
         while (true)
         {
             std::cout << "Epilepsy mode (Y/N): ";
@@ -138,9 +165,9 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    // Create and run the application
-    ApplicationManager applicationManager(speed, length, epilepsyMode);
-    applicationManager.run();
 
+    ApplicationManager applicationManager(frequency, speed, length, epilepsyMode);
+    applicationManager.run();
+    
     return 0;
-}
+    }
