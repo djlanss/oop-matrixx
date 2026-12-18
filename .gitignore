@@ -1,0 +1,70 @@
+# Скомпилированные объектные файлы и зависимости
+*.slo
+*.lo
+*.o
+*.obj
+*.d
+
+# Предкомпилированные заголовки (Precompiled Headers)
+*.gch
+*.pch
+
+# Скомпилированные динамические и статические библиотеки
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lai
+*.la
+*.a
+*.lib
+
+# Исполняемые файлы и отладочная информация
+*.exe
+*.out
+*.app
+*.i*86
+*.x86_64
+*.hex
+*.pdb
+*.ilk
+*.map
+*.dSYM/
+
+# Папки сборки и файлы CMake
+build/
+Build/
+[Bb]in/
+[Oo]bj/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_deps/
+Testing/
+Makefile
+
+# Пакетные менеджеры (vcpkg, Conan)
+vcpkg_installed/
+conanbuildinfo.*
+conaninfo.txt
+graph_info.json
+
+# IDE и редакторы кода
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+*.swp
+*~
+
+# Системные файлы ОС
+.DS_Store
+Thumbs.db
